@@ -38,6 +38,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Linux libraries
         if: runner.os == 'Linux'
         run: |
@@ -65,7 +66,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
       - name: SHA-256 checksums (to verify downloads)
-        run: cd out && sha256sum * > SHA256SUMS-windows-linux.txt && cat SHA256SUMS-windows-linux.txt
+        # Artifacts keep their folders (appimage/, deb/, rpm/…): flatten them first.
+        run: |
+          mkdir files
+          find out -type f -exec mv {} files/ \;
+          cd files && sha256sum * > SHA256SUMS-windows-linux.txt && cat SHA256SUMS-windows-linux.txt
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,4 +78,4 @@ jobs:
         run: |
           gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Bruma ${TAG#v}" --notes "Bruma ${TAG#v}"
-          gh release upload "$TAG" out/* -R "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" files/* -R "$GITHUB_REPOSITORY" --clobber
