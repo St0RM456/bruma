@@ -1,0 +1,411 @@
+@import "tailwindcss" source(none);
+@source "./";
+
+/* On Mac, Chalkboard and Avenir are used; these (free, OFL) only kick in where those don't exist, like Windows. */
+@font-face { font-family: "Bruma Hand"; src: url("./fonts/ComicNeue-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bruma Hand"; src: url("./fonts/ComicNeue-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Bruma Sans"; src: url("./fonts/NunitoSans.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
+
+@theme {
+  --font-sans: "Avenir Next", "Bruma Sans", -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  --ink: #111;
+  --paper: #ffe451;
+  --paper-light: #fff39b;
+  --paper-fold: #f7c52d;
+  --font-hand: "Chalkboard SE", "Bruma Hand", "Comic Sans MS", cursive;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+  background: transparent;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
+#root { padding: 4px 7px 8px 4px; }
+body { user-select: none; }
+button, textarea { font: inherit; color: var(--ink); }
+button { cursor: pointer; -webkit-app-region: no-drag; }
+button, textarea, [tabindex] { -webkit-tap-highlight-color: transparent; }
+button { transition: background 140ms, box-shadow 140ms, transform 140ms; }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+textarea { user-select: text; -webkit-app-region: no-drag; }
+textarea::placeholder { color: var(--ink); opacity: 1; }
+button:disabled { cursor: default; }
+.drag-region { -webkit-app-region: drag; user-select: none; cursor: grab; }
+.drag-region:active { cursor: grabbing; }
+
+.app-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 320px;
+  padding: 0 17px;
+  border: 2px solid var(--ink);
+  border-radius: 13px 16px 7px 14px;
+  overflow: hidden;
+  background: linear-gradient(170deg, #ffeb77, var(--paper) 45%, #ffdd3b);
+  box-shadow: 4px 4px 0 var(--ink);
+  animation: reveal 180ms ease-out;
+}
+.app-shell::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 29px;
+  height: 29px;
+  border-top: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  border-radius: 9px 0 0 0;
+  background: var(--paper-fold);
+  box-shadow: -2px -2px 0 #1111110c;
+  pointer-events: none;
+}
+.titlebar { height: 49px; flex-shrink: 0; margin: 0 -17px; padding: 0 10px 0 15px; border-bottom: 1.5px dashed #11111145; background: #f3bd2133; }
+.brand { font-family: var(--font-hand); font-size: 20px; font-weight: 700; letter-spacing: -1px; }
+.titlebar-label { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; transform: rotate(-2deg); }
+.icon-button { display: flex; align-items: center; justify-content: center; width: 27px; height: 27px; padding: 0; border: 1.5px solid transparent; border-radius: 7px; background: transparent; }
+.icon-button:hover { border-color: var(--ink); background: var(--paper-light); box-shadow: 1px 1px 0 var(--ink); }
+.icon-button:active { box-shadow: none; transform: translate(1px, 1px); }
+.intro { flex-shrink: 0; padding: 12px 0 16px; }
+.eyebrow { margin: 0 0 6px; font-size: 11px; font-weight: 650; }
+.eyebrow::first-letter { text-transform: uppercase; }
+.intro h1 { font-family: var(--font-hand); font-size: clamp(22px, 6.4vw, 28px); font-weight: 700; line-height: 1.2; letter-spacing: -1px; margin: 0; }
+.intro-face { width: 43px; height: 34px; flex-shrink: 0; margin-left: 6px; transform: rotate(8deg); }
+.subtitle { font-size: 12px; margin: 3px 0 0; }
+
+.category-tabs { flex-shrink: 0; padding: 0 2px 13px 0; border-bottom: 1.5px solid #11111145; }
+.category-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 7px 5px 6px; border: 1.5px solid #11111180; border-radius: 7px 8px 6px 8px; background: #fff5a033; font-size: 11px; font-weight: 650; letter-spacing: -0.2px; white-space: nowrap; min-width: 0; }
+.category-tab:hover { background: #fff5a0; transform: translateY(-1px); }
+.category-tab[aria-selected="true"] { background: #fff7b0; border-color: var(--ink); box-shadow: 2px 2px 0 var(--ink); transform: rotate(-1deg); }
+.tab-count { font-size: 11px; font-weight: 700; }
+.section-heading { flex-shrink: 0; padding: 12px 0 10px; }
+.section-heading h2 { margin: 0; font-size: 13px; font-weight: 750; }
+.section-heading > span { font-size: 11px; }
+.notes-list { margin: 0 -5px; padding: 2px 6px 1px 5px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #11111170 transparent; }
+.notes-list::-webkit-scrollbar { width: 4px; }
+.notes-list::-webkit-scrollbar-thumb { border-radius: 4px; background: #11111170; }
+/* Importance, from low to high: green, yellow, orange, red. */
+.tone-green { --note-bg: #c9ee9c; }
+.tone-yellow { --note-bg: #fff19a; }
+.tone-orange { --note-bg: #ffc271; }
+.tone-red { --note-bg: #ff9a8f; }
+.note-card { padding: 11px 11px 5px; border: 1.5px solid var(--ink); border-radius: 5px 9px 6px 7px; background: var(--note-bg); box-shadow: 2px 2px 0 #111111b3; animation: note-in 180ms ease-out; }
+.note-card:focus-within { box-shadow: 3px 3px 0 var(--ink); }
+.note-pin { transform: rotate(24deg); }
+.note-text { display: block; border: 0; background: transparent; outline: none; padding: 0; margin: 0; font-family: var(--font-hand); font-size: 14px; font-weight: 400; line-height: 1.5; resize: none; min-height: 25px; overflow: hidden; overflow-wrap: anywhere; }
+.note-bottom { margin-top: 5px; }
+.note-bottom time { font-size: 11px; }
+.color-options { gap: 1px; }
+.color-option { display: flex; align-items: center; justify-content: center; width: 21px; height: 23px; border: 4px solid transparent; border-radius: 50%; background-clip: padding-box; outline: 1px solid #11111160; outline-offset: -4px; padding: 0; }
+.color-option:hover { transform: scale(1.15); }
+.color-option[aria-pressed="true"] { outline: 1.5px solid var(--ink); }
+.swatch-green { background-color: #a6dc6a; }
+.swatch-yellow { background-color: #ffe451; }
+.swatch-orange { background-color: #ffa63d; }
+.swatch-red { background-color: #ff6b5e; }
+.delete-note { width: 24px; height: 24px; }
+.task-checkbox { display: flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1.5px solid var(--ink); border-radius: 4px; background: #fff8bc; }
+.task-checkbox[aria-checked="true"] { background: #ffdc3e; }
+.is-complete .note-text { text-decoration: line-through; }
+
+.empty-state { min-height: 145px; padding: 9px 0 10px; }
+.empty-note { position: relative; width: 62px; height: 59px; padding: 6px; margin-bottom: 12px; border: 2px solid var(--ink); border-radius: 5px 8px 5px 7px; transform: rotate(-8deg); background: #ffe451; box-shadow: 3px 3px 0 var(--ink); }
+.empty-note:hover { transform: rotate(-2deg) translateY(-2px); }
+.empty-note:after { content: ''; position: absolute; bottom: -1px; right: -1px; width: 13px; height: 13px; border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); border-radius: 4px 0 3px 0; background: var(--paper-fold); }
+.empty-note > svg:first-child { width: 100%; height: 100%; }
+.empty-note .empty-plus { position: absolute; right: -12px; top: -10px; }
+.empty-state h3 { font-family: var(--font-hand); font-size: 14px; font-weight: 700; line-height: 1.3; margin: 0; }
+.empty-state p { font-size: 11px; margin: 5px 0 0; }
+.empty-nudge { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-family: var(--font-hand); font-size: 11px; transform: rotate(-4deg); }
+
+.composer { flex-shrink: 0; margin-top: 10px; }
+.composer-field { border: 1.5px solid var(--ink); background: #fff7b7; box-shadow: 2px 2px 0 var(--ink); border-radius: 8px 5px 9px 6px; padding: 7px 7px 7px 10px; }
+.composer-field:focus-within { background: #fffacd; box-shadow: 3px 3px 0 var(--ink); }
+.composer textarea { width: 100%; min-width: 0; min-height: 19px; max-height: 74px; padding: 0; resize: none; field-sizing: content; background: transparent; border: 0; outline: none; font-size: 13px; line-height: 1.5; }
+.add-button { display: flex; align-items: center; justify-content: center; width: 29px; height: 29px; border: 1.5px solid var(--ink); border-radius: 6px 7px 5px 7px; background: #ffda34; box-shadow: 1px 1px 0 var(--ink); }
+.add-button:hover { background: #ffe86d; transform: rotate(-5deg); }
+.add-button:active { transform: translate(1px, 1px); box-shadow: none; }
+.composer-hint { margin: 6px 2px 0; font-size: 11px; }
+.footer { position: relative; flex-shrink: 0; height: 35px; font-size: 11px; gap: 8px; }
+.status-error { font-weight: 750; }
+.status-dot { width: 4px; height: 4px; background: currentColor; border-radius: 50%; }
+.local-label { white-space: nowrap; }
+.lang-switch { flex-shrink: 0; margin-right: 15px; border: 1.5px solid var(--ink); border-radius: 5px 4px 6px 4px; overflow: hidden; background: #fff7b0; }
+.lang-switch button { min-width: 22px; height: 18px; padding: 0 3px; font-size: 11px; font-weight: 700; line-height: 1; }
+.lang-switch button + button { border-left: 1.5px solid var(--ink); }
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.lang-switch button[aria-pressed="false"]:hover { background: var(--paper-light); }
+/* In a narrow window the lock shows only its icon so the language switch fits. */
+@media (max-width: 370px) { .local-text { display: none; } }
+.resize-handle { position: absolute; z-index: 2; bottom: 1px; right: 1px; padding: 6px; cursor: nwse-resize; -webkit-app-region: no-drag; touch-action: none; }
+.resize-handle svg { transform: rotate(-45deg); stroke-width: 2; }
+.notice, .undo-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; padding: 6px 8px; margin-top: 7px; border: 1px solid var(--ink); border-radius: 5px; background: #fff7b0; }
+.notice button, .undo-bar button { flex-shrink: 0; font-size: 11px; border: 0; padding: 2px; font-weight: 750; background: transparent; text-decoration: underline; }
+
+.mini-widget { position: absolute; top: 3px; right: 6px; width: 67px; height: 67px; border: 2px solid var(--ink); border-radius: 7px 10px 4px 8px; background: linear-gradient(150deg, #ffed7a, #ffda34); box-shadow: 3px 3px 0 var(--ink); }
+.mini-grip { height: 24px; display: flex; justify-content: center; align-items: center; position: relative; border-bottom: 1px dashed #11111165; }
+.mini-open { width: 100%; height: 37px; border: 0; padding: 0 6px 3px; border-radius: 3px; background: transparent; display: flex; justify-content: center; align-items: center; position: relative; }
+.mini-open:hover { background: #fff4a0; }
+.mini-open > svg { width: 48px; height: 36px; transition: transform 160ms; }
+.mini-open:hover > svg { transform: rotate(-5deg); }
+.mini-badge { position: absolute; top: -5px; right: -3px; min-width: 16px; padding: 1px 3px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff8bc; font-size: 11px; font-weight: 750; line-height: 13px; }
+.paper-fold { position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); border-radius: 4px 0 3px 0; background: var(--paper-fold); pointer-events: none; }
+.loading-shell { align-items: center; justify-content: center; gap: 12px; padding: 24px; }
+.loading-shell h1 { margin: 0; font-family: var(--font-hand); font-size: 29px; letter-spacing: -1px; }
+.loading-shell p { font-size: 11px; max-width: 100%; overflow-wrap: anywhere; }
+.text-button { border: 1.5px solid var(--ink); border-radius: 6px; padding: 8px 18px; background: #fff3a0; font-size: 11px; box-shadow: 2px 2px 0 var(--ink); }
+
+.login-prompt { flex-shrink: 0; display: flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 7px 8px; border: 1.5px solid var(--ink); border-radius: 6px 8px 5px 7px; background: #fff7b0; box-shadow: 2px 2px 0 var(--ink); font-size: 11px; font-weight: 600; }
+.login-prompt span { flex: 1; min-width: 0; }
+.mini-action { flex-shrink: 0; padding: 3px 8px; border: 1.5px solid var(--ink); border-radius: 5px; background: #ffda34; font-size: 11px; font-weight: 750; }
+.mini-action:hover { background: #ffe86d; }
+.mini-action.subtle { background: transparent; border-color: transparent; text-decoration: underline; }
+.search-field { height: 24px; padding: 0 0 0 7px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff7b7; }
+.search-field input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 12px; user-select: text; -webkit-app-region: no-drag; }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.search-field .icon-button { width: 22px; height: 22px; }
+
+@keyframes reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes note-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-height: 480px) {
+  .intro { padding-top: 8px; padding-bottom: 10px; }
+  .titlebar { height: 40px; }
+  .category-tabs { padding-bottom: 9px; }
+  .category-tab { gap: 5px; padding-top: 6px; padding-bottom: 5px; }
+  .empty-note { width: 43px; height: 41px; padding: 3px; margin-bottom: 10px; }
+  .empty-state { min-height: 110px; padding: 4px 0; }
+  .empty-nudge { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Slicing notes */
+.slice-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
+.slice-pieces { position: fixed; inset: 0; pointer-events: none; z-index: 39; }
+.slice-piece { position: fixed; margin: 0; box-sizing: border-box; animation: none; will-change: transform, opacity; }
+.slice-ready, .slice-ready *, .is-slicing, .is-slicing * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M2 2 15 9.5 9.5 15Z' fill='%23ffe451' stroke='%23111' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M13.4 13.4 20.4 20.4' stroke='%23111' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 2 2, crosshair !important; }
+.is-slicing, .is-slicing * { user-select: none !important; -webkit-user-select: none !important; }
+.is-slicing .note-card textarea { pointer-events: none; }
+.slice-hint { position: fixed; z-index: 41; transform: translate(-50%, -150%); padding: 3px 7px; font-size: 11px; white-space: nowrap; pointer-events: none;
+  border: 1.5px solid var(--ink); border-radius: 6px 4px 7px 5px; background: #fff7b0; box-shadow: 2px 2px 0 var(--ink); opacity: 0; transition: opacity 120ms; }
+.slice-hint[data-visible="true"] { opacity: 1; }
+.slice-hint[data-visible="false"] { left: -999px; top: -999px; }
+.slice-wobble { animation: slice-wobble 380ms ease-in-out; }
+@keyframes slice-wobble { 0%, 100% { transform: none; } 20% { transform: translateX(-4px) rotate(-1.2deg); } 45% { transform: translateX(4px) rotate(1deg); } 70% { transform: translateX(-2px); } }
+@media (prefers-reduced-motion: reduce) { .slice-wobble { animation: none; outline: 2px dashed var(--ink); outline-offset: 2px; } }
+
+/* ---------- Post-it board (v1.1) ---------- */
+.notes-panel { position: relative; }
+.board { margin: 0 -6px; padding: 0; }
+.board-canvas { position: relative; min-height: 100%; }
+.board-empty { position: absolute; inset: 30% 12% auto; margin: 0; text-align: center; font-family: var(--font-hand); font-size: 14px; transform: rotate(-2deg); }
+.board-note { position: absolute; width: var(--note-w); height: var(--note-h); padding: 8px 9px 10px; display: flex; flex-direction: column; gap: 4px;
+  border-radius: 3px 3px 3px 12px; transform: rotate(var(--tilt)); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out; animation: board-in 200ms ease-out; }
+.board-note:after { content: ''; position: absolute; bottom: -1.5px; right: -1.5px; width: 14px; height: 14px; border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); border-radius: 4px 0 3px 0; background: var(--paper-fold); }
+.board-note:hover { transform: rotate(var(--tilt)) translateY(-2px); box-shadow: 3px 4px 0 var(--ink); }
+.board-note:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.board-note.is-dragging { cursor: grabbing; z-index: 30; transform: rotate(calc(var(--tilt) + 3deg)) scale(1.04); box-shadow: 6px 7px 0 #111111cc; transition: none; }
+.board-note.is-filtered { opacity: 0.18; pointer-events: none; }
+.board-note-top { display: flex; align-items: center; gap: 6px; min-height: 0; }
+.board-note-top:empty { display: none; }
+.board-note-text { margin: 0; font-family: var(--font-hand); font-size: 14px; line-height: 1.35; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.board-note-top:not(:empty) + .board-note-text { -webkit-line-clamp: 3; }
+.board-note-placeholder { opacity: 0.55; }
+.is-complete .board-note-text { text-decoration: line-through; }
+.board-spit { cursor: text; border-style: dashed; z-index: 25; box-shadow: 4px 5px 0 #111111b3; }
+.board-spit:hover { transform: rotate(var(--tilt)); }
+.board-spit textarea { flex: 1; min-height: 0; width: 100%; padding: 0; border: 0; outline: none; resize: none; background: transparent; font-family: var(--font-hand); font-size: 14px; line-height: 1.35; }
+.board-spit textarea::placeholder { opacity: 0.6; }
+.board-spit-hint { font-size: 11px; opacity: 0.75; }
+.face-button { padding: 0; border: 0; background: none; border-radius: 10px; cursor: pointer; }
+.face-button:hover .intro-face { transform: rotate(0deg) scale(1.08); }
+.face-button:active .intro-face { transform: rotate(-4deg) scale(0.95); }
+.intro-face { transition: transform 160ms ease-out; }
+.note-editor-backdrop { position: absolute; inset: -4px -6px; z-index: 35; display: flex; align-items: flex-start; justify-content: center; padding: 8px 6px;
+  background: color-mix(in srgb, var(--paper) 70%, transparent); }
+.note-editor { position: relative; width: 100%; max-height: 100%; overflow-y: auto; }
+.note-editor .note-card { animation: none; box-shadow: 4px 4px 0 var(--ink); padding-right: 36px; }
+.note-editor .note-text { font-size: 16px; min-height: 90px; }
+.note-editor-close { position: absolute; top: 6px; right: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .board-note, .board-note:hover, .board-note.is-dragging { transition: none; animation: none; }
+}
+
+/* ---------- Face with open mouth (happy, never a monster) ---------- */
+.intro-face.face-wide { transform: rotate(0deg) scale(1.1); }
+
+/* ---------- Putting a post-it on the desktop ---------- */
+.board-note.is-leaving { opacity: 0.75; border-style: dashed; transform: rotate(calc(var(--tilt) - 4deg)) scale(0.94); }
+.board-leave-hint { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 2px 5px; border: 1.5px solid var(--ink); border-radius: 5px;
+  background: var(--paper); font-size: 11px; font-weight: 700; line-height: 1.25; text-align: center; }
+
+/* Each desktop post-it's own window: just the paper, no background around it. */
+.desk-window #root { padding: 0; }
+.desk-shell { width: 100%; height: 100%; padding: 9px 13px 15px 9px; }
+.desk-note { position: relative; width: 100%; height: 100%; padding: 5px 9px 10px; display: flex; flex-direction: column; gap: 3px;
+  transform: rotate(var(--tilt)); box-shadow: 3px 3px 0 #111111b3; animation: desk-in 220ms cubic-bezier(0.34, 1.4, 0.64, 1); }
+.desk-note:after { content: ''; position: absolute; bottom: -1.5px; right: -1.5px; width: 14px; height: 14px; border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); border-radius: 4px 0 3px 0; background: var(--paper-fold); pointer-events: none; }
+.desk-grip { display: flex; align-items: center; gap: 6px; min-height: 22px; margin: 0 -4px; padding: 0 2px; border-radius: 4px; cursor: grab; }
+.desk-grip-icon { margin: 0 auto; opacity: 0.35; pointer-events: none; }
+.desk-note:hover .desk-grip-icon { opacity: 0.7; }
+.desk-back { width: 20px; height: 20px; opacity: 0; transition: opacity 120ms; }
+.desk-note:hover .desk-back, .desk-back:focus-visible { opacity: 1; }
+.desk-note textarea { flex: 1; min-height: 0; width: 100%; padding: 0; border: 0; outline: none; resize: none; background: transparent; user-select: text;
+  font-family: var(--font-hand); font-size: 14px; line-height: 1.35; }
+.desk-note textarea::placeholder { opacity: 0.55; }
+.desk-note.is-complete textarea { text-decoration: line-through; opacity: 0.7; }
+@keyframes desk-in { from { opacity: 0; transform: rotate(calc(var(--tilt) - 8deg)) scale(0.7); } }
+@media (prefers-reduced-motion: reduce) {
+  .desk-note, .board-note.is-leaving { animation: none; transition: none; }
+}
+
+/* ---------- Animations ---------- */
+/* Post-its enter already tilted: previously the animation removed the tilt and they jumped at the end. */
+@keyframes board-in { from { opacity: 0; transform: rotate(var(--tilt)) translateY(6px) scale(0.96); } }
+/* The notebook shrinks toward the face in the corner and grows back from it. */
+.app-shell { transform-origin: calc(100% - 28px) 24px; }
+.mini-widget { transform-origin: top right; animation: mini-pop 240ms cubic-bezier(0.34, 1.5, 0.64, 1); }
+@keyframes mini-pop { from { opacity: 0; transform: scale(0.5) rotate(-10deg); } }
+
+/* The only button in the bar: tucks Bruma into the face (mini mode). */
+.keep-face { display: flex; align-items: center; justify-content: center; width: 38px; height: 30px; padding: 0 3px; border: 1.5px solid var(--ink);
+  border-radius: 8px 10px 6px 9px; background: var(--paper-light); box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+.keep-face svg { width: 28px; height: 21px; transition: transform 160ms; }
+.keep-face:hover svg { transform: rotate(-8deg) scale(1.08); }
+.keep-face:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--ink); }
+@media (prefers-reduced-motion: reduce) { .mini-widget { animation: none; } }
+
+/* New post-it importance: green → yellow → orange → red. */
+.board-spit-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.spit-colors { display: flex; gap: 3px; }
+.spit-color { width: 13px; height: 13px; padding: 0; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer; }
+.spit-color:hover { transform: scale(1.2); }
+.spit-color[aria-checked="true"] { box-shadow: 0 0 0 1.5px var(--paper-light), 0 0 0 3px var(--ink); }
+
+/* ---------- Fixed writing slot ---------- */
+/* The writing post-it has its own place above the board: no note covers it. */
+.write-slot { position: relative; flex-shrink: 0; height: 74px; margin: 0 0 9px; border: 1.5px dashed #11111140; border-radius: 6px; }
+.write-note { position: absolute; inset: -1.5px; z-index: 5; padding: 6px 9px 5px; display: flex; flex-direction: column; gap: 2px;
+  border-style: dashed; transform-origin: center; box-shadow: 3px 3px 0 #111111b3; animation: none; cursor: text; }
+.write-note:focus-within { border-style: solid; box-shadow: 3px 3px 0 var(--ink); }
+.write-note:after { content: ''; position: absolute; bottom: -1.5px; right: -1.5px; width: 13px; height: 13px; border-top: 1.5px solid var(--ink); border-left: 1.5px solid var(--ink); border-radius: 4px 0 3px 0; background: var(--paper-fold); pointer-events: none; }
+.write-note textarea { flex: 1; min-height: 0; width: 100%; padding: 0; border: 0; outline: none; resize: none; background: transparent; font-family: var(--font-hand); font-size: 14px; line-height: 1.3; }
+.write-note textarea::placeholder { opacity: 0.6; }
+.write-note .board-spit-foot { padding-right: 14px; }
+.write-empty { margin: 0; height: 100%; display: flex; align-items: center; justify-content: center; font-family: var(--font-hand); font-size: 13px; opacity: 0.7; }
+/* Dragging: movement uses `translate`, no transition, so it follows the mouse without stutter. */
+.board-note { transition: transform 160ms ease-out, box-shadow 160ms ease-out, opacity 160ms; will-change: auto; }
+.board-note.is-dragging { will-change: translate; transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+.intro-face path, .intro-face ellipse { transition: d 120ms ease-out; }
+
+/* ---------- Reminders ---------- */
+.remind-badge { display: inline-flex; align-items: center; gap: 2px; padding: 0 4px; border: 1px solid var(--ink); border-radius: 4px; background: #ffffffb0; font-size: 10px; font-weight: 700; line-height: 15px; white-space: nowrap; }
+.remind-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.remind-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1.5px solid var(--ink); border-radius: 7px 5px 8px 6px;
+  background: var(--paper-light); box-shadow: 1.5px 1.5px 0 var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+.remind-chip:hover { background: #fff; }
+.remind-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.remind-set { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
+.is-ringing { animation: ring 0.5s ease-in-out 4 !important; z-index: 40; }
+@keyframes ring { 0%, 100% { rotate: 0deg; } 25% { rotate: -6deg; } 75% { rotate: 6deg; } }
+@media (prefers-reduced-motion: reduce) { .is-ringing { animation: none !important; outline: 3px solid var(--ink); outline-offset: 2px; } }
+
+/* ---------- Mac App Store: no window transparency ----------
+   Transparent windows aren't allowed there, so the paper fills the whole window
+   (no margins, outer shadow or rounded corners that would show the background). */
+.opaque #root { padding: 0; }
+.opaque .app-shell { min-width: 0; border-radius: 0; box-shadow: none; }
+.opaque .mini-widget { inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; animation: none; }
+.opaque .desk-shell { padding: 0; }
+.opaque .desk-note { transform: none; border-radius: 0; box-shadow: none; animation: none; }
+
+/* ---------- iPhone ----------
+   Full screen: the paper reaches the edges and respects the Dynamic Island and the home
+   bar. Text at 16 px so the iPhone doesn't zoom in while typing. */
+.mobile #root { padding: 0; }
+.mobile body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+.mobile .app-shell { min-width: 0; border: 0; border-radius: 0; box-shadow: none; animation: none;
+  padding: env(safe-area-inset-top) calc(14px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(14px + env(safe-area-inset-left)); }
+.mobile .app-shell::after { display: none; }
+.mobile .titlebar { margin: 0 -14px; padding: 0 16px; height: 44px; cursor: default; }
+.mobile .drag-region { cursor: default; }
+.mobile .write-slot { height: 92px; }
+.mobile .write-note textarea, .mobile .note-editor textarea, .mobile .search-field input { font-size: 16px; }
+.mobile .spit-color { width: 22px; height: 22px; }
+.mobile .spit-colors { gap: 8px; }
+/* Finger up/down scrolls the board; sideways drags; held still, the knife. */
+.mobile .board-note { touch-action: pan-y; }
+.mobile .board-note.is-lifted { transform: rotate(calc(var(--tilt) + 3deg)) scale(1.06); box-shadow: 6px 7px 0 #111111cc; }
+.mobile .remind-chip { padding: 7px 11px; font-size: 14px; }
+.mobile .category-tab { min-height: 44px; }
+.mobile .footer { padding-bottom: 4px; }
+/* Paper behind the home bar too: no white background at the bottom. */
+html.mobile, .mobile body, .mobile #root { height: 100%; min-height: 100dvh; background: #ffdd3b; }
+.mobile .app-shell { min-height: 100dvh; }
+/* iPhone: magnifier in the header (on Mac search is ⌘F) and "Move to" in the open note. */
+.header-search { display: none; }
+.mobile .header-search { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px; }
+.move-row { flex-wrap: wrap; }
+.move-label { font-size: 12px; font-weight: 700; opacity: 0.7; }
+.mobile .move-label { font-size: 14px; }
+/* No grey iOS tap flash, and no sticky "hover" after a tap. */
+.mobile * { -webkit-tap-highlight-color: transparent; }
+@media (hover: none) { .mobile .board-note:hover { transform: rotate(var(--tilt)); } }
+
+/* ======================= iPhone (html.is-ios) =======================
+   Smoothness first: on iPhone only transform and opacity animate, and only when a post-it
+   is born. No shadow or background animates; no "hover" (no mouse). The Mac is unchanged. */
+.is-ios *, .is-ios *::before, .is-ios *::after { transition: none !important; }
+.is-ios .app-shell, .is-ios .note-card, .is-ios .board-note, .is-ios .category-tab, .is-ios .intro, .is-ios .notes-panel { animation: none !important; }
+.is-ios .intro-face path, .is-ios .intro-face ellipse { transition: none !important; }
+.is-ios .board-note:hover { transform: rotate(var(--tilt)); box-shadow: 2px 2px 0 #111111b3; }
+.is-ios .icon-button:hover { border-color: transparent; background: none; box-shadow: none; }
+/* The lifted post-it: slightly bigger. The shadow switches instantly, not animated. */
+.is-ios .board-note { touch-action: pan-y; will-change: auto; }
+.is-ios .board-note.is-lifted, .is-ios .board-note.is-dragging { transform: rotate(calc(var(--tilt) + 2deg)) scale(1.05); box-shadow: 5px 6px 0 #111111cc; z-index: 30; will-change: transform, translate; }
+.is-ios .board-note.is-swiping { will-change: translate, opacity; z-index: 30; }
+/* Knife on iPhone: the "almost" hint does move (it's the only way to know what happened). */
+.is-ios .board-note.slice-wobble { animation: slice-wobble 380ms ease-in-out !important; }
+.is-ios .board { overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.is-ios .board-canvas { transform-origin: 0 0; }
+.is-ios .board-zoom { position: relative; min-width: 100%; }
+/* At least 44×44 pt for fingers (Apple guideline). */
+.is-ios .category-tab { min-height: 48px; }
+.is-ios .icon-button, .is-ios .task-checkbox, .is-ios .color-option, .is-ios .delete-note, .is-ios .note-editor-close { min-width: 44px; min-height: 44px; }
+.is-ios .spit-color { width: 30px; height: 30px; }
+.is-ios .spit-colors { gap: 10px; }
+.is-ios .remind-chip { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.is-ios .lang-switch button { min-width: 44px; min-height: 36px; }
+.is-ios .footer { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+/* Pinned: one row at the top, in every section; scrolls sideways if there are many. */
+.pinned-row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin: 0 -2px; scrollbar-width: none; flex-shrink: 0; }
+.pinned-row::-webkit-scrollbar { display: none; }
+.pinned-note { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; max-width: 46%; min-height: 44px; padding: 6px 10px;
+  border: 1.5px solid var(--ink); border-radius: 4px 7px 5px 6px; background: var(--note-bg); box-shadow: 2px 2px 0 #111111b3; font-size: 14px; text-align: left; }
+.pinned-note span { font-family: var(--font-hand); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pinned-note.is-complete span { text-decoration: line-through; opacity: 0.6; }
+/* Post-it menu (hold and release), at the bottom like an iOS sheet. */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; background: #11111140; }
+.note-sheet { width: 100%; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--ink); border-radius: 14px 14px 0 0; background: var(--paper-light); animation: sheet-in 160ms ease-out; }
+@keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .note-sheet { animation: none; } }
+.sheet-title { margin: 0 0 4px; font-size: 14px; opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-action { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff7b0; font-size: 17px; font-weight: 600; text-align: left; }
+.sheet-action.is-danger { color: #b3261e; }
+.sheet-action.is-cancel { justify-content: center; background: none; }
+.sheet-move { display: flex; gap: 6px; }
+.sheet-chip { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--paper-light); font-size: 14px; }
+.zoom-reset { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 20; min-height: 44px; padding: 0 14px;
+  border: 1.5px solid var(--ink); border-radius: 22px; background: var(--paper-light); font-size: 14px; font-weight: 700; box-shadow: 2px 2px 0 var(--ink); }
