@@ -1,0 +1,41 @@
+node_modules/
+dist/
+release/
+src-tauri/target/
+test-results/
+playwright-report/
+.DS_Store
+# Copias locales: incluyen notas reales. No se suben nunca.
+backups/
+*.bak-*
+Bruma-web/
+# Perfil de aprovisionamiento de la App Store (personal, se descarga de developer.apple.com)
+src-tauri/appstore/*.provisionprofile
+
+# --- Repo público: nunca se suben ---
+# Notas internas y de trabajo (rutas personales, estrategia)
+HANDOFF_IA.md
+docs/APP-STORE.md
+docs/COMPETENCIA.md
+docs/IPHONE-FLUIDEZ.md
+# Material de App Store (pesado; se regenera desde la app)
+docs/appstore-*/
+docs/appstore-soporte.html
+docs/videos-app-review/
+# Firmas y certificados de Apple
+docs/certificados/
+*.certSigningRequest
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.ipa
+*.pkg
+*.dmg
+*.xcarchive
+src-tauri/gen/apple/ExportOptions.plist
+# Copias de seguridad sueltas
+package*.json.bak-*
+.env
+.env.*

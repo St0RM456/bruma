@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permisos mínimos de la ventana de Bruma.",
+  "windows": ["main", "desk-*"],
+  "permissions": ["core:event:default", "core:window:allow-start-dragging"]
+}
