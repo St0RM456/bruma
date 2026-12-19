@@ -54,7 +54,7 @@
     "iOS": {
       "developmentTeam": "AA88MT8KMG",
       "minimumSystemVersion": "16.0",
-      "bundleVersion": "7"
+      "bundleVersion": "8"
     },
     "longDescription": "A tiny yellow post-it with a face that stays on top of everything, so you never forget a thing. Free, no account, no internet: your notes stay on your computer.",
     "homepage": "https://github.com/St0RM456/bruma"

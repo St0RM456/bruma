@@ -97,13 +97,12 @@ test('iPhone: holding lifts the post-it and it moves freely on the board', async
   expect(await page.locator('.board-note').count()).toBe(2);
 });
 
-test('iPhone: swiping a post-it sideways deletes it and "Undo" brings it back', async ({ page }) => {
+test('iPhone: a long sideways swipe never deletes the post-it', async ({ page }) => {
   const cdp = await open(page);
   const { x, y, b } = await center(page.locator('.board-note[data-note-id="b"]'));
   await swipe(page, cdp, { x: x - b.width * 0.3, y }, { x: x + b.width * 0.5, y: y + 4 }, { steps: 6, stepMs: 12 });
-  await expect.poll(async () => saved(page, 'b'), { timeout: 3000 }).toBeUndefined();
-  await page.getByRole('button', { name: 'Deshacer' }).click();
-  await expect.poll(async () => (await saved(page, 'b'))?.text, { timeout: 3000 }).toBe('Llamar a mamá');
+  await page.waitForTimeout(500);
+  expect(await saved(page, 'b')).toBeTruthy();
 });
 
 test('iPhone: a short sideways swipe does not delete (snaps back)', async ({ page }) => {
@@ -153,7 +152,7 @@ test('iPhone: nothing overflows the screen and there are no desktop buttons', as
   await open(page);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(393);
-  await expect(page.locator('.resize-handle, .keep-face, .titlebar-label')).toHaveCount(0);
+  await expect(page.locator('.resize-handle, .titlebar-label')).toHaveCount(0);
 });
 
 test('iPhone: swiping up over a post-it scrolls the board instead of moving it', async ({ page }) => {

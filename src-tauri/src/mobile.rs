@@ -163,6 +163,13 @@ fn haptic(app: AppHandle, kind: String) {
     let _ = (app, kind);
 }
 
+// Personal TestFlight build only (VITE_BRUMA_PERSONAL=1): the face quits the app.
+// Apple's QA1561 forbids this in the public App Store build.
+#[tauri::command]
+fn app_quit() {
+    std::process::exit(0);
+}
+
 #[tauri::command]
 fn app_language(app: AppHandle, value: String) {
     let value = if value == "en" { "en" } else { "es" };
@@ -203,7 +210,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
-        .invoke_handler(tauri::generate_handler![notes_load, notes_save, app_language, haptic])
+        .invoke_handler(tauri::generate_handler![notes_load, notes_save, app_language, haptic, app_quit])
         .setup(setup)
         .run(tauri::generate_context!())
         .expect("No se ha podido iniciar Bruma");

@@ -85,7 +85,7 @@ export function useNotebook() {
   }, [persist]);
 
   return {
-    state, mode, status, error, warning, update, info,
+    state, mode, setModeLocal: setMode, status, error, warning, update, info,
     answeredLogin: () => setInfo((old) => ({ ...old, askLogin: false })),
     setSlice: (value) => setInfo((old) => ({ ...old, slice: Boolean(value) })),
     setLanguage: (value) => setInfo((old) => ({ ...old, language: LANGUAGES.includes(value) ? value : old.language })),

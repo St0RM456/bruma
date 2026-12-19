@@ -24,6 +24,9 @@ const slicing = () => Boolean(document.querySelector('.app-shell.slice-ready, .a
 // · Press and move right away: drag. · Click without moving: enlarges it to read and edit.
 // · Hold for a moment: knife to slice (see SliceLayer).
 // · The "new" post-it comes out of the face's mouth every time Bruma opens (spit).
+// iPhone default zoom: small enough that many post-its fit and read well.
+const IOS_ZOOM = 0.7;
+
 export default function Board({ notes, pinned = [], ios = false, visibleIds, category, draft, onDraft, onAdd, onEdit, onDelete, onMenu, onDesk, canMove, spitSignal, faceRef, onFace, onTalk, query, ringId }) {
   const t = useT();
   const scroller = useRef(null);
@@ -37,7 +40,7 @@ export default function Board({ notes, pinned = [], ios = false, visibleIds, cat
   const spitField = useRef(null);
   const landed = useRef(null);                    // { id, from: DOMRect } so the stuck note flies to its place
   const [sheet, setSheet] = useState(null);       // iPhone: id of the post-it whose menu is open
-  const [zoom, setZoom] = useState(1);            // iPhone: two-finger board zoom
+  const [zoom, setZoom] = useState(ios ? IOS_ZOOM : 1);            // iPhone: two-finger board zoom
   const zoomBox = useRef(null);
   // iPhone: animations only for the post-it being born, and short.
   const quick = ios ? 0.4 : 1;
@@ -174,7 +177,7 @@ export default function Board({ notes, pinned = [], ios = false, visibleIds, cat
   // · swiping up or down scrolls the board · two fingers: zoom.
   // Everything moves with `translate` outside React: nothing re-renders on each frame.
   const gesture = useRef(null);
-  const zoomRef = useRef(1);
+  const zoomRef = useRef(ios ? IOS_ZOOM : 1);
   function pointerDown(event, note) {
     if (event.button !== 0 || event.target.closest('button')) return;
     if (gesture.current) { cancel(); return; } // second finger: it's zoom, not drag
@@ -215,9 +218,8 @@ export default function Board({ notes, pinned = [], ios = false, visibleIds, cat
       if (Math.hypot(dx, dy) < DRAG_START_TOUCH) return;
       clearTimeout(g.hold);
       // Up or down: scroll the board (the iPhone does it).
-      if (Math.abs(dy) > Math.abs(dx) * 1.2) { gesture.current = null; return; }
-      g.phase = 'swipe';
-      g.node.classList.add('is-swiping');
+      // Sideways no longer deletes (owner: too easy to lose a note): it just scrolls too.
+      gesture.current = null; return;
     }
     if (g.phase === 'swipe') {
       const dt = Math.max(1, event.timeStamp - g.last.t);
@@ -366,7 +368,7 @@ export default function Board({ notes, pinned = [], ios = false, visibleIds, cat
     const onEnd = (e) => {
       if (!pinch || e.touches.length >= 2) return;
       pinch = null;
-      const z = Math.abs(zoomRef.current - 1) < 0.06 ? 1 : zoomRef.current; // close to 100 %: snaps
+      const z = Math.abs(zoomRef.current - IOS_ZOOM) < 0.05 ? IOS_ZOOM : zoomRef.current; // close to default: snaps
       zoomRef.current = z;
       apply(z);
       setZoom(z);
@@ -386,7 +388,7 @@ export default function Board({ notes, pinned = [], ios = false, visibleIds, cat
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ios, width]);
-  function resetZoom() { zoomRef.current = 1; setZoom(1); }
+  function resetZoom() { zoomRef.current = IOS_ZOOM; setZoom(IOS_ZOOM); }
   useEffect(() => { if (editing && !editingNote) setEditing(null); }, [editing, editingNote]);
 
   const canvasHeight = boardHeight([...pixels.values()], size, height);
@@ -449,7 +451,7 @@ export default function Board({ notes, pinned = [], ios = false, visibleIds, cat
     <div className="notes-list board min-h-0 flex-1 overflow-y-auto" ref={scroller}>
       {ios ? <div className="board-zoom" ref={zoomBox} data-h={canvasHeight} style={{ width: (width || 340) * zoom, height: canvasHeight * zoom }}>{canvas}</div> : canvas}
     </div>
-    {ios && zoom !== 1 && <button type="button" className="zoom-reset" onClick={resetZoom} aria-label={t.zoomReset}>{Math.round(zoom * 100)} %</button>}
+    {ios && zoom !== IOS_ZOOM && <button type="button" className="zoom-reset" onClick={resetZoom} aria-label={t.zoomReset}>{Math.round(zoom * 100)} %</button>}
     <p id="board-help" hidden>{t.boardHelp}</p>
     {sheetNote && <NoteSheet note={sheetNote} t={t} onClose={() => setSheet(null)}
       onPin={() => { onEdit(sheetNote.id, { pinned: !sheetNote.pinned }); buzz('success'); setSheet(null); }}

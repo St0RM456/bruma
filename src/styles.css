@@ -382,7 +382,10 @@ html.mobile, .mobile body, .mobile #root { height: 100%; min-height: 100dvh; bac
 .is-ios .board-zoom { position: relative; min-width: 100%; }
 /* At least 44×44 pt for fingers (Apple guideline). */
 .is-ios .category-tab { min-height: 48px; }
-.is-ios .icon-button, .is-ios .task-checkbox, .is-ios .color-option, .is-ios .delete-note, .is-ios .note-editor-close { min-width: 44px; min-height: 44px; }
+.is-ios .icon-button, .is-ios .color-option, .is-ios .delete-note, .is-ios .note-editor-close { min-width: 44px; min-height: 44px; }
+/* iPhone: the tick box looks small (24px) but keeps a 44px invisible touch area. */
+.is-ios .task-checkbox { width: 24px; height: 24px; position: relative; }
+.is-ios .task-checkbox::before { content: ""; position: absolute; inset: -10px; }
 .is-ios .spit-color { width: 30px; height: 30px; }
 .is-ios .spit-colors { gap: 10px; }
 .is-ios .remind-chip { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }

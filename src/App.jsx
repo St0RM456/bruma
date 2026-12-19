@@ -43,6 +43,16 @@ export default function App() {
   // Fold and unfold. The animation happens here (the notebook shrinks toward the face in the
   // corner and grows back from it); the window resizes in one go, with no intermediate
   // steps, which is what made the animation look jumpy.
+  // Personal iPhone build (VITE_BRUMA_PERSONAL=1, TestFlight internal only): the face quits.
+  // Public build: it folds into the face (Apple rejects apps that quit themselves).
+  async function faceButton() {
+    if (info.mobile && import.meta.env.VITE_BRUMA_PERSONAL === '1') {
+      try { await notebook.flush(); } catch { /* quit anyway */ }
+      window.bruma.quit();
+      return;
+    }
+    setMode('mini');
+  }
   const growing = useRef(false);
   const busy = useRef(false);
   async function setMode(next) {
@@ -58,7 +68,8 @@ export default function App() {
         ], { duration: 210, easing: 'cubic-bezier(0.55, 0, 1, 0.45)', fill: 'forwards' }).finished.catch(() => {});
       }
       growing.current = next === 'agenda' && !still;
-      await window.bruma.setMode(next, true);
+      if (info.mobile) notebook.setModeLocal(next); // iPhone: no window to resize, just fold in place
+      else await window.bruma.setMode(next, true);
       setWindowError('');
     } catch { growing.current = false; setWindowError(t.resizeError); }
     finally { busy.current = false; }
@@ -294,9 +305,9 @@ export default function App() {
       <div className="brand flex items-center gap-1.5"><StickyNote size={18} strokeWidth={2.2} /><span>bruma<span className="brand-dot">.</span></span></div>
       {!info.mobile && <span className="titlebar-label"><GripHorizontal size={14} strokeWidth={2} /> {t.dragHere}</span>}
       {/* No window buttons: a single one tucks Bruma into the face (it stays open). */}
-      {!info.mobile && <button type="button" className="keep-face" title={t.keepInFace} aria-label={t.keepInFace} onClick={() => setMode('mini')}>
+      <button type="button" className="keep-face" title={t.keepInFace} aria-label={t.keepInFace} onClick={faceButton}>
         <PostItFace />
-      </button>}
+      </button>
       {/* iPhone: no ⌘F, so the magnifier opens search. */}
       {info.mobile && <button type="button" className="header-search icon-button" aria-label={t.search} title={t.search}
         onClick={() => { setQuery((old) => old === null ? '' : null); }}>
