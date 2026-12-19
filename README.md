@@ -27,7 +27,7 @@ I kept forgetting stuff I said I'd "write down later", so I made this. no accoun
 
 **mac:** open the `.dmg`, drag bruma to Applications. it's signed so it just opens.
 
-**windows:** run the `_x64-setup.exe`. if windows says "protected your PC" click *more info → run anyway* (I didn't pay for a windows certificate). checksums are in `SHA256SUMS-windows-linux.txt`.
+**windows:** run `_x64-setup.exe` (normal PCs) or `_arm64-setup.exe` (ARM laptops, VMs on a mac). if windows says "protected your PC" click *more info → run anyway* (I didn't pay for a windows certificate). checksums are in `SHA256SUMS-windows-linux.txt`.
 
 **linux:** AppImage (`chmod +x` it), `.deb` or `.rpm`.
 
