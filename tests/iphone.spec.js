@@ -152,7 +152,7 @@ test('iPhone: nothing overflows the screen and there are no desktop buttons', as
   await open(page);
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(393);
-  await expect(page.locator('.resize-handle, .titlebar-label')).toHaveCount(0);
+  await expect(page.locator('.resize-handle, .keep-face, .titlebar-label')).toHaveCount(0);
 });
 
 test('iPhone: swiping up over a post-it scrolls the board instead of moving it', async ({ page }) => {

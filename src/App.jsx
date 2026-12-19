@@ -305,9 +305,9 @@ export default function App() {
       <div className="brand flex items-center gap-1.5"><StickyNote size={18} strokeWidth={2.2} /><span>bruma<span className="brand-dot">.</span></span></div>
       {!info.mobile && <span className="titlebar-label"><GripHorizontal size={14} strokeWidth={2} /> {t.dragHere}</span>}
       {/* No window buttons: a single one tucks Bruma into the face (it stays open). */}
-      <button type="button" className="keep-face" title={t.keepInFace} aria-label={t.keepInFace} onClick={faceButton}>
+      {!info.mobile && <button type="button" className="keep-face" title={t.keepInFace} aria-label={t.keepInFace} onClick={faceButton}>
         <PostItFace />
-      </button>
+      </button>}
       {/* iPhone: no ⌘F, so the magnifier opens search. */}
       {info.mobile && <button type="button" className="header-search icon-button" aria-label={t.search} title={t.search}
         onClick={() => { setQuery((old) => old === null ? '' : null); }}>
@@ -318,7 +318,7 @@ export default function App() {
     <section className="intro drag-region" title={t.dragAlso}>
       <p className="eyebrow">{today.toLocaleDateString(t.locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <div className="flex items-center justify-between"><h1>{t.title}<span>.</span></h1>
-        <button type="button" ref={faceRef} className="face-button" aria-label={t.faceNew} title={t.faceNew} onClick={spitOut}>
+        <button type="button" ref={faceRef} className="face-button" aria-label={t.faceNew} title={t.faceNew} onClick={info.mobile ? faceButton : spitOut}>
           <PostItFace className="intro-face" mood={faceOpen ? 'wide' : 'open'} />
         </button>
       </div>
