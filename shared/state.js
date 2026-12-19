@@ -19,7 +19,7 @@ export function validateState(state) {
   if (!state || state.version !== 1 || !CATEGORY_IDS.includes(state.activeCategory)
     || !Array.isArray(state.notes) || state.notes.length > 5000
     || !state.drafts || !CATEGORY_IDS.every((id) => text(state.drafts[id]))) {
-    throw new Error('El archivo de notas no tiene un formato válido.');
+    throw new Error('The notes file has an invalid format.');
   }
   const ids = new Set();
   state = { ...state, notes: state.notes.map((note) => note && LEGACY_COLORS[note.color] ? { ...note, color: LEGACY_COLORS[note.color] } : note) };
@@ -28,7 +28,7 @@ export function validateState(state) {
       || ids.has(note.id) || !CATEGORY_IDS.includes(note.category)
       || !COLOR_IDS.includes(note.color) || !text(note.text)
       || typeof note.completed !== 'boolean' || !date(note.createdAt) || !date(note.updatedAt)) {
-      throw new Error('Hay una nota con un formato no válido.');
+      throw new Error('A note has an invalid format.');
     }
     ids.add(note.id);
   }

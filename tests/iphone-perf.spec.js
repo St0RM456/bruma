@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // but useful to compare before/after and to keep anything from getting slow again.
 test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
 
-const many = (n) => Array.from({ length: n }, (_, i) => ({ id: `n${i}`, text: `Nota número ${i} con algo de texto`, category: ['important', 'todo', 'daily', 'study'][i % 4],
+const many = (n) => Array.from({ length: n }, (_, i) => ({ id: `n${i}`, text: `Note number ${i} with some texto`, category: ['important', 'todo', 'daily', 'study'][i % 4],
   color: ['green', 'yellow', 'orange', 'red'][i % 4], completed: false, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z' }));
 
 async function open(page, notes = []) {

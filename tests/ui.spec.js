@@ -60,10 +60,10 @@ async function addTasks(page, texts) {
 test('the face hands out a post-it on open; Enter sticks it where it landed and another comes out', async ({ page }) => {
   await open(page);
   await expect(newNote(page)).toBeFocused();
-  await page.keyboard.type('Reservar un rato para mí');
+  await page.keyboard.type('Save some time for me');
   await page.keyboard.press('Enter');
   await expect(boardNotes(page)).toHaveCount(1);
-  await expect(boardNotes(page).first()).toContainText('Reservar un rato para mí');
+  await expect(boardNotes(page).first()).toContainText('Save some time for me');
   await expect(newNote(page)).toBeFocused();
   await expect(newNote(page)).toHaveValue('');
   // Enter on an empty post-it doesn't create empty notes.
@@ -73,7 +73,7 @@ test('the face hands out a post-it on open; Enter sticks it where it landed and 
   await page.keyboard.type('Borrador sin pegar');
   await expect(page.getByText('Todo guardado', { exact: true })).toBeVisible();
   const state = await page.evaluate(() => window.__state());
-  expect(state.notes[0]).toMatchObject({ text: 'Reservar un rato para mí', category: 'important' });
+  expect(state.notes[0]).toMatchObject({ text: 'Save some time for me', category: 'important' });
   expect(Number.isFinite(state.notes[0].x) && Number.isFinite(state.notes[0].y)).toBe(true);
   expect(state.drafts.important).toBe('Borrador sin pegar');
   // Esc swallows it (the draft is kept) and the face brings it back when clicked.
@@ -147,21 +147,21 @@ test('tasks, hide, login item, search, undo, menu and readable text', async ({ p
   await expect(page.getByText('¿Abrir Bruma al encender el ordenador?')).toHaveCount(0);
   expect(await calls(page, 'login')).toEqual([['login', false]]);
 
-  await addTasks(page, ['Comprar pan', 'Llamar al médico', 'Regar las plantas']);
-  await boardNotes(page).filter({ hasText: 'Comprar pan' }).getByRole('checkbox').click();
+  await addTasks(page, ['Buy bread', 'Call the café doctor', 'Water the plants']);
+  await boardNotes(page).filter({ hasText: 'Buy bread' }).getByRole('checkbox').click();
   await expect(page.getByText('1/3 hechas')).toBeVisible();
 
   // Search ignoring accents and capitals: the rest fade out.
   await page.evaluate(() => window.__menu('find'));
-  await page.getByRole('searchbox', { name: 'Texto a buscar' }).fill('MEDICO');
+  await page.getByRole('searchbox', { name: 'Texto a buscar' }).fill('CAFE');
   await expect(page.locator('.board-note.is-filtered')).toHaveCount(2);
   await page.getByRole('searchbox', { name: 'Texto a buscar' }).press('Escape');
   await expect(page.locator('.board-note.is-filtered')).toHaveCount(0);
 
   // Undo several deleted notes, also with ⌘Z.
-  await boardNotes(page).filter({ hasText: 'Comprar pan' }).focus();
+  await boardNotes(page).filter({ hasText: 'Buy bread' }).focus();
   await page.keyboard.press('Delete');
-  await boardNotes(page).filter({ hasText: 'Llamar al médico' }).focus();
+  await boardNotes(page).filter({ hasText: 'Call the café doctor' }).focus();
   await page.keyboard.press('Delete');
   await expect(page.getByText('2 notas eliminadas')).toBeVisible();
   await page.evaluate(() => { document.activeElement?.blur(); window.__menu('undo'); });
@@ -170,11 +170,11 @@ test('tasks, hide, login item, search, undo, menu and readable text', async ({ p
 
   // Right-click menu: move a task to Study.
   await page.evaluate(() => { window.__nextMenu = 'move:study'; });
-  await boardNotes(page).filter({ hasText: 'Regar las plantas' }).dispatchEvent('contextmenu');
+  await boardNotes(page).filter({ hasText: 'Water the plants' }).dispatchEvent('contextmenu');
   await expect(boardNotes(page)).toHaveCount(2);
   await page.evaluate(() => window.__menu('tab', 'study'));
   await expect(page.getByRole('tab', { name: 'Estudio', exact: true })).toHaveAttribute('aria-selected', 'true');
-  await expect(boardNotes(page).filter({ hasText: 'Regar las plantas' })).toBeVisible();
+  await expect(boardNotes(page).filter({ hasText: 'Water the plants' })).toBeVisible();
 
   // No visible text below 11 px.
   const tiny = await page.evaluate(() => [...document.querySelectorAll('body *')]
@@ -204,7 +204,7 @@ test('older notes lay themselves out in two columns without overlapping', async 
 test('fits at the minimum size without overflowing', async ({ page }) => {
   await page.setViewportSize({ width: 340, height: 460 });
   await open(page);
-  await stick(page, ['Una nota', 'Otra nota', 'Y otra más']);
+  await stick(page, ['A note', 'Another note', 'And one more']);
   expect(await page.locator('.app-shell').evaluate((n) => n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight)).toBe(true);
   await expect(newNote(page)).toBeInViewport();
   await page.screenshot({ path: 'test-results/agenda-minimum.png' });

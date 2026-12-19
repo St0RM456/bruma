@@ -353,7 +353,7 @@ export default function App() {
     </main>
 
     {(error || warning || windowError) && <div className="notice" role="alert">
-      <span>{error ? t.saveError : (warning === strings.es.recovered ? t.recovered : warning) || windowError}</span>
+      <span>{error ? t.saveError : (warning === 'recovered' ? t.recovered : warning) || windowError}</span>
       {error ? <button onClick={notebook.retry}>{t.retry}</button> : <button aria-label={t.dismiss} onClick={() => { notebook.dismissWarning(); setWindowError(''); }}><X size={12} /></button>}
     </div>}
     {deleted.length > 0 && <div className="undo-bar flex items-center justify-between" role="status">

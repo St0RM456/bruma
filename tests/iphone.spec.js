@@ -6,7 +6,7 @@ test.use({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true
 
 const notes = [
   { id: 'a', text: 'Comprar pan', category: 'important', color: 'yellow', completed: false, createdAt: '2026-12-01T10:00:00Z', updatedAt: '2026-12-01T10:00:00Z', x: 0.02, y: 10, z: 1 },
-  { id: 'b', text: 'Llamar a mamá', category: 'important', color: 'orange', completed: false, createdAt: '2026-12-02T10:00:00Z', updatedAt: '2026-12-02T10:00:00Z', x: 0.52, y: 10, z: 2 },
+  { id: 'b', text: 'Call mom', category: 'important', color: 'orange', completed: false, createdAt: '2026-12-02T10:00:00Z', updatedAt: '2026-12-02T10:00:00Z', x: 0.52, y: 10, z: 2 },
 ];
 
 async function open(page, list = notes) {

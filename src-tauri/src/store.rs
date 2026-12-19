@@ -79,7 +79,7 @@ impl JsonStore {
                     file,
                     validate,
                     value,
-                    warning: Some("Se ha recuperado la última copia de tus notas.".into()),
+                    warning: Some("recovered".into()), // the UI shows it translated
                     recovered: true,
                 })
             }
@@ -156,7 +156,7 @@ pub fn validate_state(state: &Value) -> Result<Value, String> {
         }
     }
     let state = &state;
-    let invalid = || "El archivo de notas no tiene un formato válido.".to_string();
+    let invalid = || "The notes file has an invalid format.".to_string();
     let object = state.as_object().ok_or_else(invalid)?;
     let category_ok = |v: Option<&Value>| v.and_then(Value::as_str).is_some_and(|c| CATEGORY_IDS.contains(&c));
     if object.get("version").and_then(Value::as_i64) != Some(1) || !category_ok(object.get("activeCategory")) {
@@ -169,7 +169,7 @@ pub fn validate_state(state: &Value) -> Result<Value, String> {
     }
     let mut ids = HashSet::new();
     for note in notes {
-        let bad = || "Hay una nota con un formato no válido.".to_string();
+        let bad = || "A note has an invalid format.".to_string();
         let note = note.as_object().ok_or_else(bad)?;
         let id = note.get("id").and_then(Value::as_str).unwrap_or("");
         let color_ok = note.get("color").and_then(Value::as_str).is_some_and(|c| COLOR_IDS.contains(&c));
@@ -187,7 +187,7 @@ pub fn validate_state(state: &Value) -> Result<Value, String> {
 }
 
 pub fn validate_object(value: &Value) -> Result<Value, String> {
-    if value.is_object() { Ok(value.clone()) } else { Err("Preferencias no válidas.".into()) }
+    if value.is_object() { Ok(value.clone()) } else { Err("Invalid preferences.".into()) }
 }
 
 #[cfg(test)]
@@ -213,12 +213,12 @@ mod tests {
         assert!(validate_state(&note(json!({ "desk": "arriba" }))).is_err());
         assert!(validate_state(&note(json!({ "remindAt": 1_800_000_000_000_i64 }))).is_ok());
         assert!(validate_state(&note(json!({ "remindAt": null }))).is_ok());
-        assert!(validate_state(&note(json!({ "remindAt": "mañana" }))).is_err());
+        assert!(validate_state(&note(json!({ "remindAt": "tomorrow" }))).is_err());
         assert!(validate_state(&note(json!({ "remindAt": -5 }))).is_err());
         // Pinned (iPhone): optional, yes/no.
         assert!(validate_state(&note(json!({ "pinned": true }))).is_ok());
         assert!(validate_state(&note(json!({ "pinned": null }))).is_ok());
-        assert!(validate_state(&note(json!({ "pinned": "sí" }))).is_err());
+        assert!(validate_state(&note(json!({ "pinned": "yes" }))).is_err());
         let old = validate_state(&note(json!({ "color": "blue" }))).unwrap();
         assert_eq!(old["notes"][0]["color"], "green");
         let old = validate_state(&note(json!({ "color": "pink" }))).unwrap();
@@ -259,7 +259,7 @@ mod tests {
 
     #[test]
     fn recovers_backup_when_file_is_damaged() {
-        let dir = temp_dir("recuperar");
+        let dir = temp_dir("recover");
         let file = dir.join("notes.json");
         let mut good = initial_state();
         good["notes"] = json!([note("a")]);
@@ -286,7 +286,7 @@ mod tests {
         let Ok(path) = std::env::var("BRUMA_CHECK_FILE") else { return };
         let store = JsonStore::open(PathBuf::from(path), initial_state(), validate_state).expect("debe leerse");
         assert!(store.warning.is_none());
-        println!("notas leídas: {}", store.value["notes"].as_array().unwrap().len());
+        println!("notes read: {}", store.value["notes"].as_array().unwrap().len());
     }
 
     #[test]

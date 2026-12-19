@@ -12,7 +12,7 @@ Bruma-web/
 # Perfil de aprovisionamiento de la App Store (personal, se descarga de developer.apple.com)
 src-tauri/appstore/*.provisionprofile
 
-# --- Repo público: nunca se suben ---
+# --- Public repo: never committed ---
 # Notas internas y de trabajo (rutas personales, estrategia)
 HANDOFF_IA.md
 docs/APP-STORE.md

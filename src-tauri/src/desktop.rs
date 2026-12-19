@@ -301,7 +301,7 @@ fn open_at_login(app: &AppHandle) -> bool {
 
 fn set_open_at_login(app: &AppHandle, value: bool) {
     if login_available(app) {
-        if let Err(error) = set_system_login(app, value) { eprintln!("No se pudo cambiar el inicio de sesión: {error}"); }
+        if let Err(error) = set_system_login(app, value) { eprintln!("Could not change open-at-login: {error}"); }
     }
     save_prefs(app, json!({ "openAtLogin": value, "askedLogin": true }));
     if let Some(item) = shared(app).inner.lock().unwrap().menu_login.as_ref() { let _ = item.set_checked(value); }
@@ -390,7 +390,7 @@ fn sync_desk_later(app: &AppHandle) {
 // adjusted so the post-it fits entirely on some monitor.
 #[tauri::command]
 fn desk_point(app: AppHandle, x: f64, y: f64) -> Result<Value, String> {
-    if !x.is_finite() || !y.is_finite() { return Err("Punto no válido.".into()); }
+    if !x.is_finite() || !y.is_finite() { return Err("Invalid point.".into()); }
     let win = main_window(&app).ok_or("Sin ventana.")?;
     let r = window_rect(&win);
     let spot = fit_bounds(&app, Rect { x: r.x + x, y: r.y + y, w: DESK_SIZE.0, h: DESK_SIZE.1 });
@@ -407,8 +407,8 @@ fn desk_load(app: AppHandle) -> Value {
 #[tauri::command]
 fn desk_edit(app: AppHandle, id: String, patch: Value) -> Result<(), String> {
     let allowed = ["text", "completed", "desk"];
-    let object = patch.as_object().ok_or("Cambio no válido.")?;
-    if object.keys().any(|k| !allowed.contains(&k.as_str())) { return Err("Cambio no válido.".into()); }
+    let object = patch.as_object().ok_or("Invalid change.")?;
+    if object.keys().any(|k| !allowed.contains(&k.as_str())) { return Err("Invalid change.".into()); }
     app.emit_to("main", "desk-edit", json!({ "id": id, "patch": patch })).map_err(|e| e.to_string())
 }
 
@@ -733,7 +733,7 @@ async fn note_menu(app: AppHandle, category: String, index: usize, total: usize,
 
 #[tauri::command]
 async fn window_mode(app: AppHandle, mode: String, reduced_motion: Option<bool>) -> Result<String, String> {
-    if mode != "mini" && mode != "agenda" { return Err("Modo no válido.".into()); }
+    if mode != "mini" && mode != "agenda" { return Err("Invalid mode.".into()); }
     let win = main_window(&app).ok_or("Sin ventana.")?;
     let from = window_rect(&win);
     let size = {
@@ -778,7 +778,7 @@ fn window_resize(app: AppHandle, width: f64, height: f64) -> Result<(), String> 
         let inner = state.inner.lock().unwrap();
         if inner.mode != "agenda" || inner.animating { return Ok(()); }
     }
-    if !width.is_finite() || !height.is_finite() { return Err("Tamaño no válido.".into()); }
+    if !width.is_finite() || !height.is_finite() { return Err("Invalid size.".into()); }
     let win = main_window(&app).ok_or("Sin ventana.")?;
     let r = window_rect(&win);
     set_rect(&win, fit_bounds(&app, Rect { x: r.x, y: r.y, w: width.round().max(MIN_SIZE.0), h: height.round().max(MIN_SIZE.1) }));
@@ -886,7 +886,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     if !testing {
         let modifier = if cfg!(target_os = "macos") { Modifiers::SUPER } else { Modifiers::CONTROL };
         if let Err(error) = app.global_shortcut().register(Shortcut::new(Some(modifier | Modifiers::SHIFT), Code::KeyB)) {
-            eprintln!("El atajo para mostrar Bruma ya lo usa otra aplicación: {error}");
+            eprintln!("The shortcut to show Bruma is already used by another app: {error}");
         }
     }
     Ok(())
