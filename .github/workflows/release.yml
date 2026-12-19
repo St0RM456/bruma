@@ -27,6 +27,10 @@ jobs:
           - os: windows-latest
             bundles: nsis
             files: src-tauri/target/release/bundle/nsis/*.exe
+          # Windows on ARM (Surface, Snapdragon laptops, VMs on Apple silicon): native build.
+          - os: windows-11-arm
+            bundles: nsis
+            files: src-tauri/target/release/bundle/nsis/*.exe
           - os: ubuntu-22.04
             bundles: appimage,deb,rpm
             files: |
