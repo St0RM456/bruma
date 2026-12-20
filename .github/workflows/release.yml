@@ -69,6 +69,7 @@ jobs:
           Write-Host "Starting $($app.FullName)"
           $p = Start-Process $app.FullName -PassThru
           Start-Sleep 15
+          "--- bruma.log"; Get-Content "$env:APPDATA\Bruma\bruma.log" -ErrorAction SilentlyContinue
           if ($p.HasExited) { Get-WinEvent -LogName Application -MaxEvents 20 | Format-List TimeCreated,ProviderName,Message; throw "Bruma exited with code $($p.ExitCode)" }
           # A frozen main thread (e.g. a deadlock) shows the spinner forever: fail on it.
           $p.Refresh()

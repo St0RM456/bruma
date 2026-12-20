@@ -141,6 +141,16 @@ struct Shared {
 }
 
 fn shared(app: &AppHandle) -> tauri::State<'_, Shared> { app.state::<Shared>() }
+
+// Small startup log (bruma.log next to the notes) to diagnose problems on users' machines.
+static LOG_FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+pub fn log(msg: &str) {
+    let Some(path) = LOG_FILE.get() else { return };
+    use std::io::Write;
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+        let _ = writeln!(f, "{} {msg}", now_ms() as u64);
+    }
+}
 fn main_window(app: &AppHandle) -> Option<WebviewWindow> { app.get_webview_window("main") }
 fn pref(app: &AppHandle, key: &str) -> Option<Value> {
     shared(app).inner.lock().unwrap().prefs.as_ref().and_then(|p| p.value.get(key).cloned())
@@ -219,7 +229,8 @@ fn save_bounds(app: &AppHandle) {
 fn show_window(app: &AppHandle) {
     if let Some(win) = main_window(app) {
         let was_hidden = !win.is_visible().unwrap_or(true);
-        let _ = win.show();
+        let shown = win.show();
+        log(&format!("show_window {:?}", shown.err()));
         let _ = win.set_focus();
         // The UI uses this so the face hands out a post-it every time Bruma opens.
         if was_hidden { let _ = app.emit("shown", ()); }
@@ -663,6 +674,7 @@ fn notes_load(app: AppHandle) -> Value {
     // Read before taking the lock: shortcut_label() locks the same state on Windows/Linux
     // (that re-lock froze Bruma on Windows at startup).
     let shortcut = shortcut_label(&app);
+    log("notes_load");
     let (payload, first) = {
         let mut inner = state.inner.lock().unwrap();
         let first = !inner.shown;
@@ -827,6 +839,12 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     let testing = cfg!(debug_assertions) && std::env::var("BRUMA_DATA_DIR").is_ok();
     let dir = data_dir(&handle, testing);
+    let _ = std::fs::create_dir_all(&dir);
+    let log_path = dir.join("bruma.log");
+    // Keep only the latest run.
+    let _ = std::fs::remove_file(&log_path);
+    let _ = LOG_FILE.set(log_path);
+    log(&format!("start {} {} {}", env!("CARGO_PKG_VERSION"), std::env::consts::OS, std::env::consts::ARCH));
     let (notes, startup_error) = match JsonStore::open(dir.join("notes.json"), store::initial_state(), store::validate_state) {
         Ok(store) => (Some(store), None),
         Err(error) => (None, Some(error)),
@@ -873,8 +891,20 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         .inner_size(bounds.w, bounds.h)
         .min_inner_size(min.0, min.1)
         .position(bounds.x, bounds.y)
+        .on_page_load(|_, payload| log(&format!("page {:?} {}", payload.event(), payload.url())))
         .build()?;
+    log("window built");
     float_over_fullscreen(&win, top);
+    // Safety net: if the page never asks for the notes (a WebView problem), show the
+    // window anyway after 6 s instead of leaving the user with nothing on screen.
+    {
+        let handle = handle.clone();
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(6)).await;
+            let shown = shared(&handle).inner.lock().unwrap().shown;
+            if !shown { log("page did not load notes after 6 s: showing window anyway"); show_window(&handle); }
+        });
+    }
     sync_desk_later(&handle);
     if !testing { start_reminders(&handle); }
 
@@ -892,6 +922,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             eprintln!("The shortcut to show Bruma is already used by another app: {error}");
         }
     }
+    log("setup done");
     Ok(())
 }
 
