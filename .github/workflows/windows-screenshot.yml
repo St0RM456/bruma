@@ -1,0 +1,31 @@
+# Installs the released Windows build on a real Windows machine, opens Bruma and takes a screenshot.
+name: Windows screenshot
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  shot:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, file: Bruma_1.1.0_x64-setup.exe }
+          - { os: windows-11-arm, file: Bruma_1.1.0_arm64-setup.exe }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Install and screenshot
+        shell: pwsh
+        env: { GH_TOKEN: ${{ github.token }} }
+        run: |
+          gh release download v1.1.0 -R $env:GITHUB_REPOSITORY -p '${{ matrix.file }}'
+          Start-Process '.\${{ matrix.file }}' -ArgumentList '/S' -Wait
+          $p = Start-Process "$env:LOCALAPPDATA\Bruma\bruma.exe" -PassThru
+          Start-Sleep 25
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($img).CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $img.Save("$PWD\bruma-${{ matrix.os }}.png")
+          "running: $(-not $p.HasExited)"
+      - uses: actions/upload-artifact@v4
+        with: { name: shot-${{ matrix.os }}, path: '*.png' }
