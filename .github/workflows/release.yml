@@ -74,9 +74,29 @@ jobs:
           # A frozen main thread (e.g. a deadlock) shows the spinner forever: fail on it.
           $p.Refresh()
           if (-not $p.Responding) { throw 'Bruma is frozen (not responding)' }
-          Add-Type -Name W -Namespace U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr FindWindow(string c, string t); [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);'
-          $h = [U.W]::FindWindow($null, 'Bruma')
-          if ($h -eq [System.IntPtr]::Zero -or -not [U.W]::IsWindowVisible($h)) { throw 'Bruma window did not appear' }
+          Add-Type -TypeDefinition @'
+          using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+          public static class Wins {
+            delegate bool CB(IntPtr h, IntPtr l);
+            [DllImport("user32.dll")] static extern bool EnumWindows(CB cb, IntPtr l);
+            [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll")] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+            [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+            public struct RECT { public int L, T, R, B; }
+            public static List<string> Of(uint id) {
+              var list = new List<string>();
+              EnumWindows((h, l) => { uint pid; GetWindowThreadProcessId(h, out pid);
+                if (pid == id) { var sb = new StringBuilder(256); GetWindowText(h, sb, 256); RECT r; GetWindowRect(h, out r);
+                  list.Add((IsWindowVisible(h) ? "VISIBLE" : "hidden") + " '" + sb + "' " + (r.R - r.L) + "x" + (r.B - r.T)); }
+                return true; }, IntPtr.Zero);
+              return list;
+            }
+          }
+          '@
+          $wins = [Wins]::Of([uint32]$p.Id)
+          $wins | ForEach-Object { "window: $_" }
+          if (-not ($wins | Where-Object { $_ -like "VISIBLE 'Bruma'*" })) { throw 'Bruma window did not appear' }
           Write-Host 'Bruma window is visible'
           Write-Host 'Bruma is running'
           Stop-Process -Id $p.Id -Force
