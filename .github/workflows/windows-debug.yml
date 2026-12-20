@@ -1,0 +1,35 @@
+# Opens the released Windows build and inspects its WebView (errors, state, screenshot).
+name: Windows debug
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  debug:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, open and inspect
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
+        run: |
+          gh release download v1.1.0 -R $env:GITHUB_REPOSITORY -p 'Bruma_1.1.0_x64-setup.exe'
+          Start-Process .\Bruma_1.1.0_x64-setup.exe -ArgumentList '/S' -Wait
+          $p = Start-Process "$env:LOCALAPPDATA\Bruma\bruma.exe" -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          Start-Sleep 20
+          "exited: $($p.HasExited)"
+          Get-Process bruma, msedgewebview2 -ErrorAction SilentlyContinue | Format-Table Name, Id, MainWindowTitle, Responding
+          node scripts/cdp-probe.mjs
+          "--- stderr"; Get-Content err.txt -ErrorAction SilentlyContinue
+          "--- stdout"; Get-Content out.txt -ErrorAction SilentlyContinue
+          Get-ChildItem "$env:APPDATA\Bruma","$env:LOCALAPPDATA\app.bruma.notes" -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: debug
+          path: '*.png'
