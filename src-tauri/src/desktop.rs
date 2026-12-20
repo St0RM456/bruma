@@ -660,6 +660,9 @@ fn notes_load(app: AppHandle) -> Value {
     let state = shared(&app);
     let slice = slice_enabled(&app);
     let language = pref(&app, "language");
+    // Read before taking the lock: shortcut_label() locks the same state on Windows/Linux
+    // (that re-lock froze Bruma on Windows at startup).
+    let shortcut = shortcut_label(&app);
     let (payload, first) = {
         let mut inner = state.inner.lock().unwrap();
         let first = !inner.shown;
@@ -671,7 +674,7 @@ fn notes_load(app: AppHandle) -> Value {
             "warning": inner.notes.as_ref().and_then(|n| n.warning.clone()),
             "error": inner.startup_error,
             "askLogin": !asked,
-            "shortcut": shortcut_label(&app),
+            "shortcut": shortcut,
             "platform": std::env::consts::OS,
             "slice": slice,
             "language": language,

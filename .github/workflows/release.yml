@@ -70,6 +70,13 @@ jobs:
           $p = Start-Process $app.FullName -PassThru
           Start-Sleep 15
           if ($p.HasExited) { Get-WinEvent -LogName Application -MaxEvents 20 | Format-List TimeCreated,ProviderName,Message; throw "Bruma exited with code $($p.ExitCode)" }
+          # A frozen main thread (e.g. a deadlock) shows the spinner forever: fail on it.
+          $p.Refresh()
+          if (-not $p.Responding) { throw 'Bruma is frozen (not responding)' }
+          Add-Type -Name W -Namespace U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr FindWindow(string c, string t); [DllImport("user32.dll")] public static extern bool IsWindowVisible(System.IntPtr h);'
+          $h = [U.W]::FindWindow($null, 'Bruma')
+          if ($h -eq [System.IntPtr]::Zero -or -not [U.W]::IsWindowVisible($h)) { throw 'Bruma window did not appear' }
+          Write-Host 'Bruma window is visible'
           Write-Host 'Bruma is running'
           Stop-Process -Id $p.Id -Force
       - uses: actions/upload-artifact@v4

@@ -18,8 +18,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: --remote-debugging-port=9222
         run: |
-          gh release download v1.1.0 -R $env:GITHUB_REPOSITORY -p 'Bruma_1.1.0_x64-setup.exe'
-          Start-Process .\Bruma_1.1.0_x64-setup.exe -ArgumentList '/S' -Wait
+          gh release download v1.1.1 -R $env:GITHUB_REPOSITORY -p 'Bruma_1.1.1_x64-setup.exe'
+          Start-Process .\Bruma_1.1.1_x64-setup.exe -ArgumentList '/S' -Wait
           $p = Start-Process "$env:LOCALAPPDATA\Bruma\bruma.exe" -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
           Start-Sleep 20
           "exited: $($p.HasExited)"
